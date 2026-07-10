@@ -153,6 +153,7 @@ import {
   ISSUE_WAKE_DIAGNOSTICS_MAX_WAKE_REQUESTS,
   readAcceptedPlanConfirmationTarget,
 } from "../services/issues.js";
+import { issueSubtreeDiagnosticService } from "../services/issue-subtree-diagnostics.js";
 import { authorizationDeniedDetails } from "../services/authorization.js";
 import { environmentService } from "../services/environments.js";
 import { environmentRuntimeService } from "../services/environment-runtime.js";
@@ -2448,6 +2449,7 @@ export function issueRoutes(
 ) {
   const router = Router();
   const svc = issueService(db);
+  const subtreeSvc = issueSubtreeDiagnosticService(db);
   const access = accessService(db);
   const heartbeat = heartbeatService(db, {
     pluginWorkerManager: opts.pluginWorkerManager,
@@ -5140,7 +5142,7 @@ export function issueRoutes(
     if (!(await assertIssueReadAllowed(req, res, issue))) return;
 
     const [diagnostic, includeInternalIds] = await Promise.all([
-      svc.getSubtreeDiagnostics(issue.id),
+      subtreeSvc.getSubtreeDiagnostics(issue.id),
       actorCanReadCompanyScope(req, issue.companyId),
     ]);
     const allBlockers = [...diagnostic.blockersByIssueId.values()].flat();
